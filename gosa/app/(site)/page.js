@@ -167,6 +167,20 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <section className="section section-light" id="proprietors">
+        <div className="container split">
+          <img src={s.proprietorsPhoto} alt={`${s.proprietorName} and ${s.proprietressName}`} className="photo portrait" loading="lazy" width="640" height="854" />
+          <div>
+            <h2>Meet our proprietors</h2>
+            <div className="prop-list">
+              <div><strong>{s.proprietorName}</strong><span>{s.proprietorTitle}</span></div>
+              <div><strong>{s.proprietressName}</strong><span>{s.proprietressTitle}</span></div>
+            </div>
+            {s.proprietorsMessage ? <p style={{ marginTop: 16 }}>{s.proprietorsMessage}</p> : null}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
