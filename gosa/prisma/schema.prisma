@@ -1,0 +1,506 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+enum SubmissionStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWED
+  ACCEPTED
+  REJECTED
+  ARCHIVED
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  username           String
+  usernameKey        String    @unique
+  passwordHash       String
+  role               Role
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  tokenVersion       Int       @default(0)
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  teacher            Teacher?
+  student            Student?
+}
+
+model Teacher {
+  id          String             @id @default(cuid())
+  userId      String             @unique
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  displayName String
+  phone       String?
+  email       String?
+  photoPath   String?
+  createdAt   DateTime           @default(now())
+  branches    TeacherBranch[]
+  assignments TeacherClass[]
+  subjects    TeacherSubject[]
+  submissions ResultSubmission[]
+  cbtExams    CbtExam[]
+  materials   LearningMaterial[]
+}
+
+model Branch {
+  id          String             @id @default(cuid())
+  name        String             @unique
+  address     String?
+  phones      String?
+  active      Boolean            @default(true)
+  sortOrder   Int                @default(0)
+  createdAt   DateTime           @default(now())
+  classes     SchoolClass[]
+  subjects    Subject[]
+  students    Student[]
+  teachers    TeacherBranch[]
+  attendance  Attendance[]
+  materials   LearningMaterial[]
+  announcements Announcement[]
+  applications  Application[]
+}
+
+model TeacherBranch {
+  id        String  @id @default(cuid())
+  teacherId String
+  branchId  String
+  teacher   Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  branch    Branch  @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, branchId])
+  @@index([branchId])
+}
+
+model Level {
+  id        String        @id @default(cuid())
+  name        String        @unique
+  description String?
+  sortOrder   Int           @default(0)
+  active      Boolean       @default(true)
+  classes     SchoolClass[]
+}
+
+model SchoolClass {
+  id             String             @id @default(cuid())
+  branchId       String
+  levelId        String
+  name           String
+  sortOrder      Int                @default(0)
+  active         Boolean            @default(true)
+  branch         Branch             @relation(fields: [branchId], references: [id])
+  level          Level              @relation(fields: [levelId], references: [id])
+  students       Student[]
+  assignments    TeacherClass[]
+  teacherSubjects TeacherSubject[]
+  classSubjects  ClassSubject[]
+  submissions    ResultSubmission[]
+  cbtExams       CbtExam[]
+  fees           ClassFee[]
+  attendance     Attendance[]
+  materials      LearningMaterial[]
+
+  @@unique([branchId, name])
+  @@index([levelId])
+}
+
+model TeacherSubject {
+  id        String      @id @default(cuid())
+  teacherId String
+  classId   String
+  subjectId String
+  teacher   Teacher     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  class     SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject   Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, classId, subjectId])
+  @@index([classId, subjectId])
+}
+
+model TeacherClass {
+  id        String      @id @default(cuid())
+  teacherId String
+  classId   String
+  teacher   Teacher     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  class     SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, classId])
+}
+
+model Subject {
+  id              String             @id @default(cuid())
+  branchId        String
+  name            String
+  active          Boolean            @default(true)
+  branch          Branch             @relation(fields: [branchId], references: [id])
+  classSubjects   ClassSubject[]
+  teacherSubjects TeacherSubject[]
+  submissions     ResultSubmission[]
+  cbtExams        CbtExam[]
+  materials       LearningMaterial[]
+
+  @@unique([branchId, name])
+}
+
+model ClassSubject {
+  id        String      @id @default(cuid())
+  classId   String
+  subjectId String
+  class     SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject   Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, subjectId])
+}
+
+model Student {
+  id            String         @id @default(cuid())
+  userId        String         @unique
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  admissionNo   String         @unique
+  surname       String
+  firstName     String
+  otherNames    String?
+  gender        String
+  dob           DateTime?
+  branchId      String
+  branch        Branch         @relation(fields: [branchId], references: [id])
+  classId       String
+  class         SchoolClass    @relation(fields: [classId], references: [id])
+  guardianName  String?
+  guardianPhone String?
+  guardianEmail String?
+  address       String?
+  admissionDate DateTime?
+  photoPath     String?
+  portalEnabled Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  results       Result[]
+  remarks       ReportRemark[]
+  cbtAttempts   CbtAttempt[]
+  attendance    Attendance[]
+
+  @@index([classId])
+  @@index([branchId])
+}
+
+model Attendance {
+  id           String           @id @default(cuid())
+  studentId    String
+  classId      String
+  branchId     String
+  termId       String
+  date         DateTime         @db.Date
+  status       AttendanceStatus
+  recordedById String?
+  recordedBy   String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  student      Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class        SchoolClass      @relation(fields: [classId], references: [id])
+  branch       Branch           @relation(fields: [branchId], references: [id])
+  term         Term             @relation(fields: [termId], references: [id])
+
+  @@unique([studentId, classId, date])
+  @@index([branchId, date])
+  @@index([classId, date])
+  @@index([termId])
+}
+
+model LearningMaterial {
+  id          String      @id @default(cuid())
+  branchId    String
+  classId     String
+  subjectId   String
+  teacherId   String?
+  uploadedBy  String?
+  title       String
+  description String?
+  filePath    String
+  fileName    String
+  fileSize    Int
+  published   Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  class       SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher     Teacher?    @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  @@index([branchId, classId, subjectId])
+}
+
+model VocationalProgramme {
+  id          String   @id @default(cuid())
+  title       String
+  summary     String
+  description String?
+  imageUrl    String?
+  published   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AcademicSession {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+  terms     Term[]
+}
+
+model Term {
+  id          String             @id @default(cuid())
+  sessionId   String
+  number      Int
+  isCurrent   Boolean            @default(false)
+  session     AcademicSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  submissions ResultSubmission[]
+  remarks     ReportRemark[]
+  fees        ClassFee[]
+  attendance  Attendance[]
+  cbtExams    CbtExam[]
+
+  @@unique([sessionId, number])
+}
+
+model ClassFee {
+  id      String      @id @default(cuid())
+  classId String
+  termId  String
+  amount  Int
+  class   SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  term    Term        @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, termId])
+}
+
+model GradeBand {
+  id       String @id @default(cuid())
+  minScore Int
+  maxScore Int
+  grade    String
+  remark   String
+}
+
+model ResultSubmission {
+  id              String           @id @default(cuid())
+  classId         String
+  subjectId       String
+  termId          String
+  teacherId       String
+  status          SubmissionStatus @default(DRAFT)
+  published       Boolean          @default(false)
+  rejectionReason String?
+  submittedAt     DateTime?
+  reviewedAt      DateTime?
+  publishedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  class           SchoolClass      @relation(fields: [classId], references: [id])
+  subject         Subject          @relation(fields: [subjectId], references: [id])
+  term            Term             @relation(fields: [termId], references: [id])
+  teacher         Teacher          @relation(fields: [teacherId], references: [id])
+  results         Result[]
+
+  @@unique([classId, subjectId, termId])
+  @@index([status])
+}
+
+model Result {
+  id            String           @id @default(cuid())
+  submissionId  String
+  studentId     String
+  ca            Float?
+  exam          Float?
+  total         Float?
+  grade         String?
+  remark        String?
+  teacherRemark String?
+  submission    ResultSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  student       Student          @relation(fields: [studentId], references: [id])
+
+  @@unique([submissionId, studentId])
+  @@index([studentId])
+}
+
+model ReportRemark {
+  id                 String  @id @default(cuid())
+  studentId          String
+  termId             String
+  classTeacherRemark String?
+  principalRemark    String?
+  student            Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  term               Term    @relation(fields: [termId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, termId])
+}
+
+model Application {
+  id             String            @id @default(cuid())
+  applicantName  String
+  dob            DateTime
+  gender         String
+  guardianName   String
+  guardianPhone  String
+  guardianEmail  String?
+  address        String
+  classApplying  String
+  branchId       String?
+  branch         Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  previousSchool String?
+  notes          String?
+  status         ApplicationStatus @default(PENDING)
+  adminNote      String?
+  emailSent      Boolean           @default(false)
+  emailError     String?
+  ipHash         String?
+  createdAt      DateTime          @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  message   String
+  isRead    Boolean  @default(false)
+  ipHash    String?
+  createdAt DateTime @default(now())
+}
+
+model Announcement {
+  id          String    @id @default(cuid())
+  title       String
+  content     String
+  category    String?
+  imageUrl    String?
+  branchId    String?
+  branch      Branch?   @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([branchId])
+}
+
+model GalleryImage {
+  id        String  @id @default(cuid())
+  url       String
+  caption   String?
+  category  String?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model SiteSetting {
+  key   String @id
+  value String
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actorName String
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+model CbtExam {
+  id              String        @id @default(cuid())
+  title           String
+  instructions    String?
+  classId         String
+  subjectId       String
+  termId          String?
+  teacherId       String?
+  durationMinutes Int           @default(30)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  published       Boolean       @default(false)
+  shuffle         Boolean       @default(true)
+  showResult      Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  class           SchoolClass   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject         Subject       @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  term            Term?         @relation(fields: [termId], references: [id], onDelete: SetNull)
+  teacher         Teacher?      @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  questions       CbtQuestion[]
+  attempts        CbtAttempt[]
+
+  @@index([classId])
+}
+
+model CbtQuestion {
+  id           String   @id @default(cuid())
+  examId       String
+  text         String
+  options      String[]
+  correctIndex Int
+  marks        Float    @default(1)
+  sortOrder    Int      @default(0)
+  exam         CbtExam  @relation(fields: [examId], references: [id], onDelete: Cascade)
+
+  @@index([examId])
+}
+
+model CbtAttempt {
+  id          String    @id @default(cuid())
+  examId      String
+  studentId   String
+  startedAt   DateTime  @default(now())
+  deadline    DateTime
+  submittedAt DateTime?
+  score       Float?
+  totalMarks  Float?
+  answers     Json      @default("{}")
+  order       Json?
+  exam        CbtExam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, studentId])
+}
