@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { getCurrent, getScoreLimits } from '@/lib/academic';
-import PrintButton from '@/components/PrintButton';
+import ReportPdfButton from '@/components/ReportPdfButton';
+import { buildReports } from '@/lib/reportData';
 import { studentName, TERM_NAMES } from '@/lib/utils';
 
 export const metadata = { title: 'Check Results', robots: { index: false, follow: false } };
@@ -27,6 +28,9 @@ export default async function StudentResults({ searchParams }) {
   results.sort((a, b) => a.submission.subject.name.localeCompare(b.submission.subject.name));
   const remarks = term && results.length ? await prisma.reportRemark.findUnique({ where: { studentId_termId: { studentId: st.id, termId: term.id } } }) : null;
   const limits = await getScoreLimits();
+  const report = term && results.length
+    ? (await buildReports({ studentIds: [st.id], termId: term.id, publishedOnly: true })).get(st.id)
+    : null;
 
   const totalMarks = results.reduce((n, r) => n + (r.total || 0), 0);
   const average = results.length ? Math.round((totalMarks / results.length) * 10) / 10 : 0;
@@ -91,7 +95,7 @@ export default async function StudentResults({ searchParams }) {
                 {remarks.principalRemark && <div><small>Principal’s remark</small>{remarks.principalRemark}</div>}
               </div>
             )}
-            <p style={{ marginTop: 16 }}><PrintButton /></p>
+            {report && <p style={{ marginTop: 16 }}><ReportPdfButton data={report} label="Print result (PDF)" className="btn btn-primary" /></p>}
           </>
         )}
       </div>

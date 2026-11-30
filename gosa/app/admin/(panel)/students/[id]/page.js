@@ -6,6 +6,8 @@ import StudentForm from '@/components/StudentForm';
 import ActionForm from '@/components/ActionForm';
 import ActionButton from '@/components/ActionButton';
 import PortalToggle from '@/components/PortalToggle';
+import ReportPdfButton from '@/components/ReportPdfButton';
+import { buildReports, studentTerms } from '@/lib/reportData';
 import { updateStudent, setPortalAccess, resetStudentPassword, setStudentActive, deleteStudent } from '@/lib/actions/admin-people';
 import { studentName, fmtDate, fmtDateTime, ATTENDANCE_LABEL } from '@/lib/utils';
 
@@ -31,6 +33,12 @@ export default async function StudentPage({ params, searchParams }) {
     }),
   ]);
   const name = studentName(st);
+  const termList = await studentTerms(st.id);
+  const sheets = [];
+  for (const t of termList) {
+    const rep = (await buildReports({ studentIds: [st.id], termId: t.termId })).get(st.id);
+    if (rep) sheets.push({ key: t.termId, report: rep });
+  }
   const ac = (k) => att.find((a) => a.status === k)?._count._all || 0;
 
   return (
@@ -73,6 +81,18 @@ export default async function StudentPage({ params, searchParams }) {
           </div>
         )}
       </div>
+
+      {sheets.length > 0 && (
+        <div className="panel">
+          <h2>Report sheets</h2>
+          <p className="muted small">Approved results only. Each button downloads a PDF report sheet for that term.</p>
+          <div className="row">
+            {sheets.map((s) => (
+              <ReportPdfButton key={s.key} data={s.report} label={`${s.report.session}, ${s.report.term}`} className="btn btn-outline btn-small" />
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="panel">
         <h2>Academic results</h2>
