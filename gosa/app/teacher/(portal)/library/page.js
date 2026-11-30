@@ -9,8 +9,8 @@ export const metadata = { title: 'Learning materials', robots: { index: false, f
 export default async function TeacherLibrary() {
   const user = await requireUser('TEACHER');
   const classes = await teacherClasses(user);
-  const mine = await prisma.teacherSubject.findMany({
-    where: { teacherId: user.teacher.id, classId: { in: classes.map((c) => c.id) }, subject: { active: true } },
+  const mine = await prisma.classSubject.findMany({
+    where: { classId: { in: classes.map((c) => c.id) }, subject: { active: true } },
     include: { subject: true },
   });
   // the upload form only offers the branch + class + subject combinations assigned to this teacher

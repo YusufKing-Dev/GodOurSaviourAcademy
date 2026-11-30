@@ -90,8 +90,8 @@ export const pct = (score, total) => (total > 0 ? Math.round((score / total) * 1
 export async function teacherTargets(user) {
   // only class + subject pairs assigned to this teacher, in branches they are authorised for
   const classes = await teacherClasses(user);
-  const pairs = await prisma.teacherSubject.findMany({
-    where: { teacherId: user.teacher.id, classId: { in: classes.map((c) => c.id) }, subject: { active: true } },
+  const pairs = await prisma.classSubject.findMany({
+    where: { classId: { in: classes.map((c) => c.id) }, subject: { active: true } },
     include: { subject: true },
   });
   return classes

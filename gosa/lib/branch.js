@@ -47,13 +47,13 @@ export async function assertTeacherClass(user, classId) {
   return ok ? link.class : null;
 }
 
-// Subject-level permission: the teacher must be assigned to this exact
-// class AND subject (results, library uploads).
+// Subject-level permission: a teacher assigned to a class takes EVERY subject
+// that the class has (results, library uploads, CBT).
 export async function assertTeacherSubject(user, classId, subjectId) {
   const cls = await assertTeacherClass(user, classId);
   if (!cls || !subjectId) return null;
-  const link = await prisma.teacherSubject.findUnique({
-    where: { teacherId_classId_subjectId: { teacherId: user.teacher.id, classId, subjectId } },
+  const link = await prisma.classSubject.findUnique({
+    where: { classId_subjectId: { classId, subjectId } },
     include: { subject: true },
   });
   if (!link || !link.subject.active) return null;

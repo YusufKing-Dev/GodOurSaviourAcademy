@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
+import { teacherClasses } from '@/lib/branch';
 import { SubmissionPill } from '@/components/Status';
 import { TERM_NAMES, fmtDateTime } from '@/lib/utils';
 
@@ -8,8 +9,11 @@ export const metadata = { title: 'My Submissions', robots: { index: false, follo
 
 export default async function Submissions() {
   const user = await requireUser('TEACHER');
-  // only sheets for the class + subject pairs assigned to this teacher
-  const pairs = await prisma.teacherSubject.findMany({ where: { teacherId: user.teacher.id }, select: { classId: true, subjectId: true } });
+  // sheets for every subject of the classes assigned to this teacher
+  const myClasses = await teacherClasses(user);
+  const pairs = myClasses.length
+    ? await prisma.classSubject.findMany({ where: { classId: { in: myClasses.map((c) => c.id) } }, select: { classId: true, subjectId: true } })
+    : [];
   const subs = await prisma.resultSubmission.findMany({
     where: { OR: pairs.length ? pairs.map((p) => ({ classId: p.classId, subjectId: p.subjectId })) : [{ id: 'none' }] },
     include: { class: { include: { branch: true } }, subject: true, term: { include: { session: true } } },

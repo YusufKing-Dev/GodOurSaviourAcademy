@@ -239,37 +239,27 @@ export async function updateTeacher(id, fd) {
   return ok('Teacher details saved.');
 }
 
-// Classes and subjects a teacher is responsible for. Form values:
-//   classIds: class ids       ts: "classId:subjectId" pairs
+// Classes a teacher is responsible for. A teacher takes EVERY subject of an
+// assigned class, so no subject choice is needed. Form values: classIds.
 export async function setTeacherAssignments(id, fd) {
   const admin = await A();
   const t = await prisma.teacher.findUnique({ where: { id }, include: { branches: true } });
   if (!t) return fail('Teacher not found.');
   const allowed = new Set(t.branches.map((b) => b.branchId));
   const classIds = [...new Set(fd.getAll('classIds').map(String))];
-  const pairs = [...new Set(fd.getAll('ts').map(String))]
-    .map((p) => p.split(':'))
-    .filter((p) => p.length === 2 && classIds.includes(p[0]));
 
   const classes = await prisma.schoolClass.findMany({ where: { id: { in: classIds } } });
   if (classes.length !== classIds.length) return fail('One of the selected classes does not exist.');
   if (classes.some((c) => !allowed.has(c.branchId))) {
     return fail('A class was selected from a branch this teacher is not assigned to. Add the branch to the teacher first.');
   }
-  // every subject must really be taught in that class (same branch, linked by the admin)
-  const links = await prisma.classSubject.findMany({ where: { classId: { in: classIds } } });
-  const linked = new Set(links.map((l) => `${l.classId}:${l.subjectId}`));
-  if (pairs.some((p) => !linked.has(p.join(':')))) return fail('A selected subject is not assigned to that class.');
-
   await prisma.$transaction([
     prisma.teacherClass.deleteMany({ where: { teacherId: id, classId: { notIn: classIds } } }),
     prisma.teacherClass.createMany({ data: classIds.map((classId) => ({ teacherId: id, classId })), skipDuplicates: true }),
-    prisma.teacherSubject.deleteMany({ where: { teacherId: id } }),
-    prisma.teacherSubject.createMany({ data: pairs.map(([classId, subjectId]) => ({ teacherId: id, classId, subjectId })), skipDuplicates: true }),
   ]);
-  await audit(admin, 'TEACHER_ASSIGNED', 'teacher', id, `${classIds.length} class(es), ${pairs.length} subject(s)`);
+  await audit(admin, 'TEACHER_ASSIGNED', 'teacher', id, `${classIds.length} class(es)`);
   refresh();
-  return ok('Class and subject assignments saved.');
+  return ok('Class assignments saved. The teacher takes every subject of these classes.');
 }
 
 export async function resetTeacherPassword(id, fd) {

@@ -12,8 +12,8 @@ export default async function ResultsHome() {
   const { session, term, termName } = await getCurrent();
   // only the exact class + subject pairs assigned to this teacher, in branches they are authorised for
   const classes = await teacherClasses(user);
-  const mine = await prisma.teacherSubject.findMany({
-    where: { teacherId: user.teacher.id, classId: { in: classes.map((c) => c.id) }, subject: { active: true } },
+  const mine = await prisma.classSubject.findMany({
+    where: { classId: { in: classes.map((c) => c.id) }, subject: { active: true } },
     include: { subject: true },
   });
   const links = classes.map((c) => ({ id: c.id, classId: c.id, class: c, subjects: mine.filter((m) => m.classId === c.id).sort((a, b) => a.subject.name.localeCompare(b.subject.name)) }));

@@ -11,11 +11,11 @@ export default async function TeacherHome() {
   const user = await requireUser('TEACHER');
   const t = user.teacher;
   const { session, term, termName } = await getCurrent();
-  const [classes, branchIds, mySubjects] = await Promise.all([
-    teacherClasses(user),
-    teacherBranchIds(user),
-    prisma.teacherSubject.findMany({ where: { teacherId: t.id }, include: { subject: true, class: { include: { branch: true } } } }),
-  ]);
+  const [classes, branchIds] = await Promise.all([teacherClasses(user), teacherBranchIds(user)]);
+  // a teacher takes every subject of the classes assigned to them
+  const mySubjects = classes.length
+    ? await prisma.classSubject.findMany({ where: { classId: { in: classes.map((c) => c.id) }, subject: { active: true } }, include: { subject: true } })
+    : [];
   const classIds = classes.map((c) => c.id);
   const [branches, studentCount, subs, news, uploads, attLog] = await Promise.all([
     prisma.branch.findMany({ where: { id: { in: branchIds } }, orderBy: { sortOrder: 'asc' } }),
