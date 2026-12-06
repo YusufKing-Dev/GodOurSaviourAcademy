@@ -82,8 +82,8 @@ export default async function ClassPage({ params }) {
       </div>
 
       {term && c.students.length > 0 && (
-        <div className="panel"><h2>Principal’s remarks</h2>
-          <p className="muted small">For {session.name}, {termName}. Shown on each student’s result sheet.</p>
+        <div className="panel"><div className="panel-head"><h2>Headmaster/Headmistress’ comments</h2><Link className="btn btn-outline btn-small" href={`/admin/classes/${c.id}/traits`}>Traits and class teacher remarks</Link></div>
+          <p className="muted small">For {session.name}, {termName}. Shown on each student’s result sheet, beside the class teacher’s remark.</p>
           <ActionForm action={savePrincipalRemarks.bind(null, c.id)} submit="Save remarks" className="form-grid">
             {c.students.map((s) => (<label className="field" key={s.id}><span className="lbl">{studentName(s)}</span><input name={'rem_' + s.id} defaultValue={remarkOf[s.id] || ''} maxLength={300} placeholder="Optional remark" /></label>))}
           </ActionForm>

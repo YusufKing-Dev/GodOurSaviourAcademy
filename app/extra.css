@@ -110,3 +110,13 @@
 .mat-edit summary { cursor: pointer; font-weight: 700; color: var(--blue); }
 .mat-edit form { margin-top: 12px; }
 .pdf-frame { width: 100%; height: 70vh; min-height: 420px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+
+/* traits and remarks */
+.trait-student { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+.trait-student summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.trait-title { margin: 0 0 8px; color: var(--navy); }
+.trait-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+@media (min-width: 800px) { .trait-grid { grid-template-columns: repeat(3, 1fr); } }
+.scale-legend { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.scale-legend b { display: inline-block; width: 22px; color: var(--blue); }
+.trait-sheet { margin-top: 18px; }

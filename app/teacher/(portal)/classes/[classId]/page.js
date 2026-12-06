@@ -7,7 +7,6 @@ import { getCurrent } from '@/lib/academic';
 import ActionForm from '@/components/ActionForm';
 import ReportPdfButton from '@/components/ReportPdfButton';
 import { buildReports } from '@/lib/reportData';
-import { saveClassRemarks } from '@/lib/actions/teacher';
 import { studentName } from '@/lib/utils';
 
 export const metadata = { title: 'Class', robots: { index: false, follow: false } };
@@ -80,16 +79,9 @@ export default async function TeacherClass({ params, searchParams }) {
 
       {term && students.length > 0 && !q && (
         <div className="panel">
-          <h2>Class teacher’s remarks for the current term</h2>
-          <p className="muted small">These appear on each student’s result sheet once their results are published.</p>
-          <ActionForm action={saveClassRemarks.bind(null, cls.id)} submit="Save remarks" className="form-grid">
-            {students.map((s) => (
-              <label className="field" key={s.id}>
-                <span className="lbl">{studentName(s)}</span>
-                <input name={'rem_' + s.id} defaultValue={remarkOf[s.id] || ''} maxLength={300} placeholder="Optional remark" />
-              </label>
-            ))}
-          </ActionForm>
+          <h2>Traits and remarks for the current term</h2>
+          <p className="muted small">Rate each pupil’s affective and psychomotor traits (5 to 1) and write the class teacher’s remark. They appear on each result sheet.</p>
+          <Link href={`/teacher/classes/${cls.id}/traits`} className="btn btn-primary btn-small">Open traits and remarks</Link>
         </div>
       )}
     </>

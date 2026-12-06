@@ -89,10 +89,28 @@ export default async function StudentResults({ searchParams }) {
               <span>Total marks: {Math.round(totalMarks * 10) / 10}</span>
               <span>Average: {average}</span>
             </div>
+            {report && report.traits && (
+              <div className="trait-sheet">
+                <div className="grid g3">
+                  {[['Affective traits', report.traits.affective], ['Psychomotor traits', report.traits.psychomotor]].map(([title, list]) => list.length === 0 ? null : (
+                    <div key={title}>
+                      <table className="rtable"><thead><tr><th>{title}</th><th>Rating</th></tr></thead>
+                        <tbody>{list.map((t) => (<tr key={t.name}><td data-label={title}>{t.name}</td><td data-label="Rating"><strong>{t.rating == null ? '-' : t.rating}</strong></td></tr>))}</tbody>
+                      </table>
+                    </div>
+                  ))}
+                  <div>
+                    <table className="rtable"><thead><tr><th>Scale</th><th>Meaning</th></tr></thead>
+                      <tbody>{report.traits.scale.map((r) => (<tr key={r.value}><td data-label="Scale"><strong>{r.value}</strong></td><td data-label="Meaning">{r.text}</td></tr>))}</tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
             {(remarks?.classTeacherRemark || remarks?.principalRemark) && (
               <div className="remarks">
                 {remarks.classTeacherRemark && <div><small>Class teacher’s remark</small>{remarks.classTeacherRemark}</div>}
-                {remarks.principalRemark && <div><small>Principal’s remark</small>{remarks.principalRemark}</div>}
+                {remarks.principalRemark && <div><small>Headmaster/Headmistress’ comment</small>{remarks.principalRemark}</div>}
               </div>
             )}
             {report && <p style={{ marginTop: 16 }}><ReportPdfButton data={report} label="Print result (PDF)" className="btn btn-primary" /></p>}

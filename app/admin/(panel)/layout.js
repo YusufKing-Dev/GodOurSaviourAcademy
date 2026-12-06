@@ -31,6 +31,7 @@ export default async function AdminLayout({ children }) {
     { href: '/admin/payments', label: 'Payments' },
     { href: '/admin/sessions', label: 'Session and term' },
     { href: '/admin/grading', label: 'Grading' },
+    { href: '/admin/traits', label: 'Report traits' },
     { href: '/admin/branches', label: 'Branches and levels' },
     { href: '/admin/applications', label: 'Applications', badge: pendingApps || null },
     { href: '/admin/messages', label: 'Messages', badge: unread || null },

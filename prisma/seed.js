@@ -101,6 +101,18 @@ async function main() {
     });
   }
 
+  // report sheet traits (rated 5 to 1 by class teachers). Edit them in Admin > Report traits.
+  if ((await prisma.trait.count()) === 0) {
+    const AFFECTIVE = ['Punctuality', 'Attendance', 'Neatness', 'Politeness', 'Relationship with others', 'Perseverance'];
+    const PSYCHOMOTOR = ['Handwriting', 'Games', 'Sports', 'Drawing & Painting', 'Craft', 'Musical skills'];
+    await prisma.trait.createMany({
+      data: [
+        ...AFFECTIVE.map((name, i) => ({ kind: 'AFFECTIVE', name, sortOrder: i + 1 })),
+        ...PSYCHOMOTOR.map((name, i) => ({ kind: 'PSYCHOMOTOR', name, sortOrder: i + 1 })),
+      ],
+    });
+  }
+
   // vocational programmes and gallery (replace or edit in the dashboard)
   if ((await prisma.vocationalProgramme.count()) === 0) {
     await prisma.vocationalProgramme.createMany({ data: PROGRAMMES.map(([title, summary, imageUrl], i) => ({ title, summary, imageUrl, sortOrder: i + 1 })) });

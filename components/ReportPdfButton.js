@@ -180,6 +180,54 @@ async function buildPdf(d) {
     y = doc.lastAutoTable.finalY + 16;
   }
 
+  // ------------------------------------------- affective and psychomotor traits
+  if (d.traits) {
+    const t = d.traits;
+    const rows = Math.max(t.affective.length, t.psychomotor.length, t.scale.length);
+    ensure(rows * 15 + 40);
+    const total = W - 2 * M, g = 8;
+    const wA = total * 0.3, wP = total * 0.3, wS = total - wA - wP - 2 * g;
+    const ratingColors = (v) => (v >= 4 ? { fill: [220, 242, 228], text: [20, 110, 60] } : v === 3 ? { fill: [255, 243, 205], text: [140, 95, 0] } : v >= 1 ? { fill: [253, 226, 226], text: [170, 30, 30] } : null);
+    const traitTable = (title, list, x, w) => autoTable(doc, {
+      startY: y,
+      head: [[title, 'Rating']],
+      body: list.map((r) => [r.name, r.rating == null ? '-' : String(r.rating)]),
+      theme: 'grid',
+      styles: { fontSize: 8, cellPadding: 3, textColor: INK, lineColor: LINE, lineWidth: 0.5 },
+      headStyles: { fillColor: [232, 237, 250], textColor: NAVY, fontStyle: 'bold' },
+      columnStyles: { 0: { halign: 'left' }, 1: { halign: 'center', cellWidth: 38, fontStyle: 'bold' } },
+      margin: { left: x, right: W - x - w },
+      tableWidth: w,
+      pageBreak: 'avoid',
+      didParseCell: (h) => {
+        if (h.section === 'body' && h.column.index === 1) {
+          const c = ratingColors(Number(h.cell.raw));
+          if (c) { h.cell.styles.fillColor = c.fill; h.cell.styles.textColor = c.text; }
+        }
+      },
+    });
+    const startY = y;
+    let bottom = y;
+    if (t.affective.length) { traitTable('Affective traits', t.affective, M, wA); bottom = Math.max(bottom, doc.lastAutoTable.finalY); }
+    y = startY;
+    if (t.psychomotor.length) { traitTable('Psychomotor traits', t.psychomotor, M + wA + g, wP); bottom = Math.max(bottom, doc.lastAutoTable.finalY); }
+    y = startY;
+    autoTable(doc, {
+      startY: y,
+      head: [['Scale', 'Meaning']],
+      body: t.scale.map((r) => [String(r.value), r.text]),
+      theme: 'grid',
+      styles: { fontSize: 7.5, cellPadding: 3, textColor: INK, lineColor: LINE, lineWidth: 0.5 },
+      headStyles: { fillColor: [232, 237, 250], textColor: NAVY, fontStyle: 'bold' },
+      columnStyles: { 0: { halign: 'center', cellWidth: 34, fontStyle: 'bold' } },
+      margin: { left: M + wA + wP + 2 * g, right: M },
+      tableWidth: wS,
+      pageBreak: 'avoid',
+    });
+    bottom = Math.max(bottom, doc.lastAutoTable.finalY);
+    y = bottom + 16;
+  }
+
   // --------------------------------------------------- remarks and signatures
   const remarkBox = (label, text, x, w) => {
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...NAVY);
@@ -198,8 +246,8 @@ async function buildPdf(d) {
   ensure(110);
   const rw = (W - 2 * M - 14) / 2;
   remarkBox('Class teacher\u2019s remark', d.classTeacherRemark, M, rw);
-  remarkBox('Principal\u2019s remark', d.principalRemark, M + rw + 14, rw);
-  // school stamp: beside the principal's signature line (only if one has been uploaded)
+  remarkBox('Headmaster/Headmistress\u2019 comment', d.principalRemark, M + rw + 14, rw);
+  // school stamp: beside the headmaster/headmistress signature line (only if one has been uploaded)
   drawStamp(doc, stamp, M + rw + 14 + rw - 92, y + 14, 88);
 
   // ----------------------------------- on every page: border, watermark, footer

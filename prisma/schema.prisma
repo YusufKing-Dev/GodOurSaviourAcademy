@@ -14,6 +14,11 @@ enum Role {
   STUDENT
 }
 
+enum TraitKind {
+  AFFECTIVE
+  PSYCHOMOTOR
+}
+
 enum PaymentStatus {
   ACTIVE
   CANCELLED
@@ -214,6 +219,7 @@ model Student {
   attendance    Attendance[]
   fees          StudentFee[]
   payments      Payment[]
+  traitRatings  TraitRating[]
 
   @@index([classId])
   @@index([branchId])
@@ -298,6 +304,7 @@ model Term {
   cbtExams    CbtExam[]
   studentFees StudentFee[]
   allocations PaymentAllocation[]
+  traitRatings TraitRating[]
 
   @@unique([sessionId, number])
 }
@@ -604,4 +611,35 @@ model PaymentAllocation {
 model ReceiptCounter {
   year Int @id
   last Int @default(0)
+}
+
+
+// ---------------------------------------------------------------- report sheet traits
+// The behaviour (affective) and skill (psychomotor) traits printed on every result sheet.
+// The school's list is edited by the administrator. Ratings run from 5 (best) to 1.
+model Trait {
+  id        String        @id @default(cuid())
+  kind      TraitKind
+  name      String
+  sortOrder Int           @default(0)
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  ratings   TraitRating[]
+
+  @@unique([kind, name])
+}
+
+// One rating of one student for one trait in one term.
+model TraitRating {
+  id        String  @id @default(cuid())
+  studentId String
+  termId    String
+  traitId   String
+  rating    Int
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  term      Term    @relation(fields: [termId], references: [id], onDelete: Cascade)
+  trait     Trait   @relation(fields: [traitId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, termId, traitId])
+  @@index([termId])
 }

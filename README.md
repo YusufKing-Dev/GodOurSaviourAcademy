@@ -132,6 +132,15 @@ Add `RESEND_API_KEY` to enable admission notifications. Put the address that sho
 * If a pupil moves class, earlier terms keep the fee they were charged in the old class.
 * Outstanding balances for everyone: Admin > Payments > Outstanding balances (with CSV download).
 
+## Affective and psychomotor traits
+
+* Every result sheet carries the **Affective traits**, **Psychomotor traits**, the **rating scale** (5 to 1) and two comments: the **Class teacher's remark** and the **Headmaster/Headmistress' comment**.
+* The starting traits are Punctuality, Attendance, Neatness, Politeness, Relationship with others, Perseverance (affective) and Handwriting, Games, Sports, Drawing & Painting, Craft, Musical skills (psychomotor). The admin can rename, add, reorder or hide traits and edit the scale in **Admin > Report traits**. Both branches use the same list.
+* Class teachers rate each pupil from 5 to 1 for the current term under **My classes > Traits and remarks** (only for classes assigned to them). The admin can do the same under Classes > Traits and class teacher remarks. A trait left "Not rated" prints as "-".
+* The Headmaster/Headmistress' comment is entered by the admin on the class page.
+* Traits and the scale also show on the student's Check results page and in the PDF.
+* Hiding a trait (instead of deleting it) keeps old result sheets correct.
+
 ## School stamp
 
 Upload the stamp in **Admin > Website content > School stamp** (a PNG with a transparent background works best). It is printed on the result sheets (beside the principal's signature) and on payment receipts. Until a stamp is uploaded, nothing is printed.
@@ -142,7 +151,7 @@ Recorded by the administrator only (Admin > Teacher attendance). Choose the bran
 
 ## Updating an existing installation
 
-After replacing the project files, run `npx prisma db push` once against your database. It only adds the new tables (teacher attendance, student fees, payments, receipts); nothing is deleted. Then redeploy.
+After replacing the project files, run `npx prisma db push` once against your database. It only adds the new tables; nothing is deleted. Then redeploy. If you prefer SQL, run the `update-v3.sql` and `update-v4.sql` files from the Supabase SQL Editor instead.
 
 ## Notes
 
