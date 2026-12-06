@@ -55,18 +55,19 @@ export default async function EntryPage({ params }) {
 
       {term && students.length > 0 && (
         <div className="panel">
-          <p className="muted small">Continuous assessment is out of {limits.maxCA} and the exam is out of {limits.maxExam}. Totals and grades are worked out automatically using the school’s grading system. Leave both boxes empty for a student who did not take this subject.</p>
+          <p className="muted small">The 1st CA is out of {limits.maxCA1}, the 2nd CA is out of {limits.maxCA2} and the exam is out of {limits.maxExam}. Totals and grades are worked out automatically using the school’s grading system once all three scores are in. Leave all three boxes empty for a student who did not take this subject.</p>
           <ActionForm action={saveResults.bind(null, cls.id, cs.subjectId)} showSubmit={false}>
             <div className="table-wrap">
               <table className="rtable">
-                <thead><tr><th>Student</th><th>CA ({limits.maxCA})</th><th>Exam ({limits.maxExam})</th><th>Total</th><th>Grade</th><th>Remark</th></tr></thead>
+                <thead><tr><th>Student</th><th>1st CA ({limits.maxCA1})</th><th>2nd CA ({limits.maxCA2})</th><th>Exam ({limits.maxExam})</th><th>Total</th><th>Grade</th><th>Remark</th></tr></thead>
                 <tbody>
                   {students.map((s) => {
                     const r = rowOf[s.id] || {};
                     return (
                       <tr key={s.id}>
                         <td data-label="Student"><strong>{studentName(s)}</strong><br /><span className="muted small">{s.admissionNo}</span></td>
-                        <td data-label="CA"><input className="num" type="number" name={'ca_' + s.id} defaultValue={r.ca ?? ''} min="0" max={limits.maxCA} step="0.5" inputMode="decimal" disabled={locked} /></td>
+                        <td data-label="1st CA"><input className="num" type="number" name={'ca1_' + s.id} defaultValue={r.ca1 ?? ''} min="0" max={limits.maxCA1} step="0.5" inputMode="decimal" disabled={locked} /></td>
+                        <td data-label="2nd CA"><input className="num" type="number" name={'ca2_' + s.id} defaultValue={r.ca2 ?? ''} min="0" max={limits.maxCA2} step="0.5" inputMode="decimal" disabled={locked} /></td>
                         <td data-label="Exam"><input className="num" type="number" name={'exam_' + s.id} defaultValue={r.exam ?? ''} min="0" max={limits.maxExam} step="0.5" inputMode="decimal" disabled={locked} /></td>
                         <td data-label="Total">{r.total ?? '-'}</td>
                         <td data-label="Grade">{r.grade ? <span className="pill blue">{r.grade}</span> : '-'}</td>

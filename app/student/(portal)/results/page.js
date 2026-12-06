@@ -68,12 +68,13 @@ export default async function StudentResults({ searchParams }) {
           <>
             <div className="table-wrap">
               <table className="rtable">
-                <thead><tr><th>Subject</th><th>CA ({limits.maxCA})</th><th>Exam ({limits.maxExam})</th><th>Total ({limits.maxTotal})</th><th>Grade</th><th>Remark</th><th>Teacher’s remark</th></tr></thead>
+                <thead><tr><th>Subject</th><th>1st CA ({limits.maxCA1})</th><th>2nd CA ({limits.maxCA2})</th><th>Exam ({limits.maxExam})</th><th>Total ({limits.maxTotal})</th><th>Grade</th><th>Remark</th><th>Teacher’s remark</th></tr></thead>
                 <tbody>
                   {results.map((r) => (
                     <tr key={r.id}>
                       <td data-label="Subject"><strong>{r.submission.subject.name}</strong></td>
-                      <td data-label="CA">{r.ca}</td>
+                      <td data-label="1st CA">{r.ca1 ?? '-'}</td>
+                      <td data-label="2nd CA">{r.ca2 ?? '-'}</td>
                       <td data-label="Exam">{r.exam}</td>
                       <td data-label="Total"><strong>{r.total}</strong></td>
                       <td data-label="Grade"><span className="pill blue">{r.grade || '-'}</span></td>

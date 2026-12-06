@@ -357,6 +357,8 @@ model Result {
   submissionId  String
   studentId     String
   ca            Float?
+  ca1           Float?
+  ca2           Float?
   exam          Float?
   total         Float?
   grade         String?

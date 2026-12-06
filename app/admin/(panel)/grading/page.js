@@ -17,7 +17,8 @@ export default async function Grading() {
       <div className="panel">
         <ActionForm action={saveGrading} submit="Save grading system">
           <div className="form-grid two" style={{ marginBottom: 16 }}>
-            <label className="field"><span className="lbl">Maximum continuous assessment (CA) mark</span><input name="maxCA" type="number" min="0" max="100" defaultValue={limits.maxCA} required /></label>
+            <label className="field"><span className="lbl">Maximum 1st CA mark</span><input name="maxCA1" type="number" min="1" max="100" defaultValue={limits.maxCA1} required /></label>
+            <label className="field"><span className="lbl">Maximum 2nd CA mark</span><input name="maxCA2" type="number" min="1" max="100" defaultValue={limits.maxCA2} required /></label>
             <label className="field"><span className="lbl">Maximum exam mark</span><input name="maxExam" type="number" min="1" max="100" defaultValue={limits.maxExam} required /></label>
           </div>
           <p className="muted small">The total is CA plus exam, so the top grade must reach {limits.maxTotal} with the current marks. Every score needs a grade and ranges must not overlap. Leave a row empty to remove it.</p>

@@ -90,7 +90,7 @@ async function main() {
   if ((await prisma.gradeBand.count()) === 0) {
     await prisma.gradeBand.createMany({ data: GRADES.map(([minScore, maxScore, grade, remark]) => ({ minScore, maxScore, grade, remark })) });
   }
-  for (const [key, value] of [['maxCA', '40'], ['maxExam', '60']]) {
+  for (const [key, value] of [['maxCA1', '20'], ['maxCA2', '20'], ['maxCA', '40'], ['maxExam', '60']]) {
     await prisma.siteSetting.upsert({ where: { key }, update: {}, create: { key, value } });
   }
 

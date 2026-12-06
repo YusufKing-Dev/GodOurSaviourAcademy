@@ -104,14 +104,14 @@ async function buildPdf(d) {
 
   // --------------------------------------------------------- results table
   const hasTR = d.rows.some((r) => r.teacherRemark);
-  const head = ['Subject', `CA (${d.limits.maxCA})`, `Exam (${d.limits.maxExam})`, `Total (${d.limits.maxTotal})`, 'Grade', 'Remark'];
+  const head = ['Subject', `1st CA (${d.limits.maxCA1})`, `2nd CA (${d.limits.maxCA2})`, `Exam (${d.limits.maxExam})`, `Total (${d.limits.maxTotal})`, 'Grade', 'Remark'];
   if (hasTR) head.push('Teacher remark');
   const dash = (v) => (v === null || v === undefined || v === '' ? '-' : String(v));
   autoTable(doc, {
     startY: y,
     head: [head],
     body: d.rows.map((r) => {
-      const row = [r.subject, dash(r.ca), dash(r.exam), dash(r.total), dash(r.grade), dash(r.remark)];
+      const row = [r.subject, dash(r.ca1), dash(r.ca2), dash(r.exam), dash(r.total), dash(r.grade), dash(r.remark)];
       if (hasTR) row.push(dash(r.teacherRemark));
       return row;
     }),
@@ -121,16 +121,17 @@ async function buildPdf(d) {
     alternateRowStyles: { fillColor: TINT },
     columnStyles: {
       0: { halign: 'left', fontStyle: 'bold' },
-      1: { halign: 'center', cellWidth: 46 },
-      2: { halign: 'center', cellWidth: 50 },
-      3: { halign: 'center', cellWidth: 52, fontStyle: 'bold' },
-      4: { halign: 'center', cellWidth: 40 },
-      5: { halign: 'center', cellWidth: hasTR ? 62 : 90 },
-      ...(hasTR ? { 6: { halign: 'left', cellWidth: 100 } } : {}),
+      1: { halign: 'center', cellWidth: 44 },
+      2: { halign: 'center', cellWidth: 44 },
+      3: { halign: 'center', cellWidth: 44 },
+      4: { halign: 'center', cellWidth: 48, fontStyle: 'bold' },
+      5: { halign: 'center', cellWidth: 36 },
+      6: { halign: 'center', cellWidth: hasTR ? 58 : 86 },
+      ...(hasTR ? { 7: { halign: 'left', cellWidth: 90 } } : {}),
     },
     margin: { left: M, right: M, top: 40, bottom: 50 },
     didParseCell: (h) => {
-      if (h.section === 'body' && h.column.index === 4) {
+      if (h.section === 'body' && h.column.index === 5) {
         const c = gradeColors(h.cell.raw);
         if (c) { h.cell.styles.fillColor = c.fill; h.cell.styles.textColor = c.text; h.cell.styles.fontStyle = 'bold'; }
       }

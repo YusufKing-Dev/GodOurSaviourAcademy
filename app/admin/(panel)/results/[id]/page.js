@@ -56,15 +56,16 @@ export default async function ReviewPage({ params }) {
 
       <div className="panel">
         <h2>Scores</h2>
-        <p className="muted small">CA is out of {limits.maxCA} and exam is out of {limits.maxExam}. You can correct scores here. Every correction is recorded in the history below.</p>
+        <p className="muted small">1st CA is out of {limits.maxCA1}, 2nd CA is out of {limits.maxCA2} and exam is out of {limits.maxExam}. You can correct scores here. Every correction is recorded in the history below.</p>
         {rows.length === 0 ? <div className="empty"><strong>No scores saved</strong></div> : (
           <ActionForm action={adminSaveResults.bind(null, sub.id)} submit="Save corrections">
             <div className="table-wrap"><table className="rtable">
-              <thead><tr><th>Student</th><th>CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Teacher’s remark</th></tr></thead>
+              <thead><tr><th>Student</th><th>1st CA</th><th>2nd CA</th><th>Exam</th><th>Total</th><th>Grade</th><th>Teacher’s remark</th></tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.id}>
                   <td data-label="Student"><strong>{studentName(r.student)}</strong><br /><span className="muted small">{r.student.admissionNo}</span></td>
-                  <td data-label="CA"><input className="num" type="number" name={'ca_' + r.studentId} defaultValue={r.ca ?? ''} min="0" max={limits.maxCA} step="0.5" /></td>
+                  <td data-label="1st CA"><input className="num" type="number" name={'ca1_' + r.studentId} defaultValue={r.ca1 ?? ''} min="0" max={limits.maxCA1} step="0.5" /></td>
+                  <td data-label="2nd CA"><input className="num" type="number" name={'ca2_' + r.studentId} defaultValue={r.ca2 ?? ''} min="0" max={limits.maxCA2} step="0.5" /></td>
                   <td data-label="Exam"><input className="num" type="number" name={'exam_' + r.studentId} defaultValue={r.exam ?? ''} min="0" max={limits.maxExam} step="0.5" /></td>
                   <td data-label="Total">{r.total ?? '-'}</td>
                   <td data-label="Grade">{r.grade ? <span className="pill blue">{r.grade}</span> : '-'}</td>
