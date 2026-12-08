@@ -9,8 +9,8 @@ export default function StudentForm({ action, student, branches, defaultBranchId
   return (
     <ActionForm action={action} submit={submit} className="form-grid two">
       <label className="field span2"><span className="lbl req">Admission number</span>
-        <input name="admissionNo" required defaultValue={s.admissionNo || ''} autoCapitalize="characters" placeholder="001/SURNAME" />
-        <span className="help">Typed by the school in the format 001/SURNAME. It is the pupil’s login username and must be unique across the whole school.</span>
+        <input name="admissionNo" required defaultValue={s.admissionNo || ''} autoCapitalize="characters" placeholder="GOSA/BA/001" />
+        <span className="help">Typed by the school: GOSA/BA/000 for Branch A or GOSA/BB/000 for Branch B. It is the pupil’s login username and must be unique across the whole school.</span>
       </label>
       <BranchClassSelect branches={branches} branchId={s.branchId || defaultBranchId} classId={s.classId || ''} />
       <label className="field"><span className="lbl req">Surname</span><input name="surname" required defaultValue={s.surname || ''} maxLength={60} /></label>

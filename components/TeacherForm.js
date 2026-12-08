@@ -18,6 +18,14 @@ export default function TeacherForm({ action, teacher, branches, submit = 'Save 
       <label className="field"><span className="lbl">Phone</span><input name="phone" type="tel" defaultValue={t?.phone || ''} inputMode="tel" /></label>
       <label className="field"><span className="lbl">Email</span><input name="email" type="email" defaultValue={t?.email || ''} /></label>
       <div className="field span2">
+        <span className="lbl req">Section</span>
+        <div className="checks">
+          <label className="check"><input type="radio" name="section" value="PRIMARY" defaultChecked={(t?.section || 'PRIMARY') === 'PRIMARY'} /> Primary (Creche, KG, Nursery, Primary, Adult Education), classes are assigned one by one</label>
+          <label className="check"><input type="radio" name="section" value="SECONDARY" defaultChecked={t?.section === 'SECONDARY'} /> Secondary (JSS 1 to SS 3), automatically works in every Secondary class</label>
+        </div>
+        <span className="help">A Secondary teacher needs no class assignment: every Secondary class of the branches ticked below is open to them, with all its subjects.</span>
+      </div>
+      <div className="field span2">
         <span className="lbl req">Branches this teacher may work in</span>
         <div className="checks">
           {branches.map((b) => (

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
-import { adminScope } from '@/lib/branch';
+import { adminScope, isSecondaryClass } from '@/lib/branch';
 
 export const metadata = { title: 'Teachers', robots: { index: false, follow: false } };
 
@@ -14,7 +14,7 @@ export default async function Teachers({ searchParams }) {
       ...(scope.branchId ? { branches: { some: { branchId: scope.branchId } } } : {}),
       ...(q ? { OR: [{ fullName: { contains: q, mode: 'insensitive' } }, { displayName: { contains: q, mode: 'insensitive' } }, { user: { username: { contains: q, mode: 'insensitive' } } }] } : {}),
     },
-    include: { user: true, branches: { include: { branch: true } }, assignments: { include: { class: true } }, subjects: true },
+    include: { user: true, branches: { include: { branch: true } }, assignments: { include: { class: { include: { level: true } } } }, subjects: true },
     orderBy: { displayName: 'asc' },
   });
   return (
@@ -34,10 +34,10 @@ export default async function Teachers({ searchParams }) {
             <thead><tr><th>Name</th><th>Login name</th><th>Branches</th><th>Classes</th><th>Status</th><th></th></tr></thead>
             <tbody>{teachers.map((t) => (
               <tr key={t.id}>
-                <td data-label="Name"><strong>{t.displayName}</strong></td>
+                <td data-label="Name"><strong>{t.displayName}</strong> <span className={`pill ${t.section === 'SECONDARY' ? 'green' : 'grey'}`}>{t.section === 'SECONDARY' ? 'Secondary' : 'Primary'}</span></td>
                 <td data-label="Login name">{t.user.username}</td>
                 <td data-label="Branches">{t.branches.map((b) => b.branch.name).join(', ') || '-'}</td>
-                <td data-label="Classes">{t.assignments.length ? `${t.assignments.length} class${t.assignments.length === 1 ? '' : 'es'}` : <span className="muted">None</span>}</td>
+                <td data-label="Classes">{t.section === 'SECONDARY' ? 'All Secondary classes' : (() => { const n = t.assignments.filter((a) => !isSecondaryClass(a.class)).length; return n ? `${n} class${n === 1 ? '' : 'es'}` : <span className="muted">None</span>; })()}</td>
                 <td data-label="Status">{t.user.active ? <span className="pill green">Active</span> : <span className="pill grey">Deactivated</span>}</td>
                 <td><Link className="btn btn-small btn-outline" href={`/admin/teachers/${t.id}`}>Open</Link></td>
               </tr>

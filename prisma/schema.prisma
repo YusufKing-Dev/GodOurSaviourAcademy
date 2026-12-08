@@ -14,6 +14,11 @@ enum Role {
   STUDENT
 }
 
+enum TeacherSection {
+  PRIMARY
+  SECONDARY
+}
+
 enum TraitKind {
   AFFECTIVE
   PSYCHOMOTOR
@@ -67,6 +72,7 @@ model Teacher {
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullName    String
   displayName String
+  section     TeacherSection     @default(PRIMARY)
   phone       String?
   email       String?
   photoPath   String?

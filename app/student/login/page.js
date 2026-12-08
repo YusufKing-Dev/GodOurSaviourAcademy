@@ -10,7 +10,7 @@ export default function Page({ searchParams }) {
       title="Student Portal"
       subtitle="Log in with your admission number. Your password is your surname unless the school gave you another."
       userLabel="Admission number"
-      userHint="001/SURNAME"
+      userHint="GOSA/BA/001"
       restricted={searchParams?.restricted === '1'}
       others={<Link href="/teacher/login">Teacher login</Link>}
     />

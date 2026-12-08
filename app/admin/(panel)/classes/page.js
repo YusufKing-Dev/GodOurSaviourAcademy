@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
-import { adminScope, byBranch } from '@/lib/branch';
+import { adminScope, byBranch, isSecondaryClass } from '@/lib/branch';
 import ActionForm from '@/components/ActionForm';
 import { saveClass } from '@/lib/actions/admin-people';
 
@@ -10,14 +10,16 @@ export const metadata = { title: 'Classes', robots: { index: false, follow: fals
 export default async function Classes() {
   await requireUser('ADMIN');
   const scope = await adminScope();
-  const [branches, levels, classes] = await Promise.all([
+  const [branches, levels, classes, secTeachers] = await Promise.all([
     prisma.branch.findMany({ where: scope.branchId ? { id: scope.branchId } : {}, orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
     prisma.level.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.schoolClass.findMany({
       where: byBranch(scope), orderBy: { sortOrder: 'asc' },
       include: { level: true, assignments: { include: { teacher: true } }, _count: { select: { students: true, classSubjects: true } } },
     }),
+    prisma.teacher.findMany({ where: { section: 'SECONDARY', user: { active: true } }, select: { branches: { select: { branchId: true } } } }),
   ]);
+  const secCount = (branchId) => secTeachers.filter((t) => t.branches.some((x) => x.branchId === branchId)).length;
   return (
     <>
       <div className="page-title"><h1>Classes</h1><p>{scope.branch ? `${scope.branch.name} only.` : 'All branches.'} Each branch keeps its own classes. There are no class arms.</p></div>
@@ -35,7 +37,9 @@ export default async function Classes() {
                   <tbody>{list.map((c) => (
                     <tr key={c.id}>
                       <td data-label="Class"><strong>{c.name}</strong></td>
-                      <td data-label="Teachers">{c.assignments.length ? c.assignments.map((a) => a.teacher.displayName).join(', ') : <span className="muted">Unassigned</span>}</td>
+                      <td data-label="Teachers">{isSecondaryClass(c)
+                        ? <span>All Secondary teachers ({secCount(c.branchId)})</span>
+                        : (() => { const list = c.assignments.filter((a) => a.teacher.section === 'PRIMARY'); return list.length ? list.map((a) => a.teacher.displayName).join(', ') : <span className="muted">Unassigned</span>; })()}</td>
                       <td data-label="Students">{c._count.students}</td>
                       <td data-label="Subjects">{c._count.classSubjects}</td>
                       <td data-label="Status">{c.active ? <span className="pill green">Active</span> : <span className="pill grey">Inactive</span>}</td>

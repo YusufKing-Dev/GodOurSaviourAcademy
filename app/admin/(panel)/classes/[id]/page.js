@@ -8,6 +8,7 @@ import ActionButton from '@/components/ActionButton';
 import { saveClass, deleteClass, setClassTeachers, setClassSubjects, addStudentsToClass } from '@/lib/actions/admin-people';
 import { savePrincipalRemarks } from '@/lib/actions/admin-academic';
 import { studentName } from '@/lib/utils';
+import { isSecondaryClass } from '@/lib/branch';
 
 export const metadata = { title: 'Class', robots: { index: false, follow: false } };
 
@@ -18,10 +19,12 @@ export default async function ClassPage({ params }) {
     include: { branch: true, level: true, assignments: true, classSubjects: true, students: { include: { user: { select: { active: true } } }, orderBy: [{ surname: 'asc' }, { firstName: 'asc' }] } },
   });
   if (!c) notFound();
+  const secondary = isSecondaryClass(c);
   const [levels, teachers, subjects] = await Promise.all([
     prisma.level.findMany({ orderBy: { sortOrder: 'asc' } }),
-    // only teachers authorised for THIS class's branch
-    prisma.teacher.findMany({ where: { user: { active: true }, branches: { some: { branchId: c.branchId } } }, orderBy: { displayName: 'asc' } }),
+    // Secondary class: every active Secondary teacher of this branch (automatic).
+    // Other classes: Primary teachers authorised for THIS class's branch, assigned one by one.
+    prisma.teacher.findMany({ where: { user: { active: true }, section: secondary ? 'SECONDARY' : 'PRIMARY', branches: { some: { branchId: c.branchId } } }, orderBy: { displayName: 'asc' } }),
     prisma.subject.findMany({ where: { branchId: c.branchId, active: true }, orderBy: { name: 'asc' } }),
   ]);
   const { term, session, termName } = await getCurrent();
@@ -46,7 +49,14 @@ export default async function ClassPage({ params }) {
       </div>
 
       <div className="panel"><h2>Teachers for this class</h2>
-        {teachers.length === 0 ? <div className="empty"><strong>No active teachers in {c.branch.name} yet</strong><Link href="/admin/teachers/new">Add a teacher</Link> first. For subject-level assignment, open the teacher’s page.</div> : (
+        {secondary ? (
+          <>
+            <p className="muted small">This is a Secondary class, so it is open to <strong>every Secondary teacher</strong> of {c.branch.name}. No assignment is needed. To add a teacher, register them as Secondary in <Link href="/admin/teachers">Teachers</Link>.</p>
+            {teachers.length === 0 ? <div className="empty"><strong>No Secondary teachers in {c.branch.name} yet</strong></div> : (
+              <div className="checks">{teachers.map((t) => (<span className="pill green" key={t.id}>{t.displayName}</span>))}</div>
+            )}
+          </>
+        ) : teachers.length === 0 ? <div className="empty"><strong>No active Primary teachers in {c.branch.name} yet</strong><Link href="/admin/teachers/new">Add a teacher</Link> first. For subject-level assignment, open the teacher’s page.</div> : (
           <ActionForm action={setClassTeachers.bind(null, c.id)} submit="Save teachers">
             <div className="checks" style={{ marginBottom: 14 }}>
               {teachers.map((t) => (<label className="check" key={t.id}><input type="checkbox" name="teacherIds" value={t.id} defaultChecked={tSet.has(t.id)} /> {t.displayName}</label>))}
@@ -77,7 +87,7 @@ export default async function ClassPage({ params }) {
         )}
         <h3 style={{ marginTop: 22 }}>Move students into this class</h3>
         <ActionForm action={addStudentsToClass.bind(null, c.id)} submit="Move students" resetOnSuccess>
-          <label className="field" style={{ marginBottom: 12 }}><span className="lbl">Admission numbers</span><textarea name="admissionNos" rows={2} placeholder="001/SURNAME, 002/SURNAME" /><span className="help">Separate with commas or new lines. Only pupils of {c.branch.name} can be moved here.</span></label>
+          <label className="field" style={{ marginBottom: 12 }}><span className="lbl">Admission numbers</span><textarea name="admissionNos" rows={2} placeholder="GOSA/BA/001, GOSA/BA/002" /><span className="help">Separate with commas or new lines. Only pupils of {c.branch.name} can be moved here.</span></label>
         </ActionForm>
       </div>
 

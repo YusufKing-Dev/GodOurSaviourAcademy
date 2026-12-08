@@ -10,7 +10,7 @@ export default function PaymentForm({ studentId }) {
     <ActionForm action={recordPayment} submit="Record payment" className="form-grid two" resetOnSuccess>
       {studentId
         ? <input type="hidden" name="studentId" value={studentId} />
-        : <label className="field span2"><span className="lbl req">Admission number</span><input name="admissionNo" required placeholder="001/SURNAME" autoCapitalize="characters" /></label>}
+        : <label className="field span2"><span className="lbl req">Admission number</span><input name="admissionNo" required placeholder="GOSA/BA/001" autoCapitalize="characters" /></label>}
       <label className="field"><span className="lbl req">Amount received (₦)</span><input name="amount" required inputMode="numeric" placeholder="25000" /></label>
       <label className="field"><span className="lbl req">Date received</span><input type="date" name="paidAt" required defaultValue={todayLagos()} max={todayLagos()} /></label>
       <label className="field"><span className="lbl req">Payment method</span>

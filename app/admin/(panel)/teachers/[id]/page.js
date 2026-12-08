@@ -8,6 +8,7 @@ import ActionForm from '@/components/ActionForm';
 import ActionButton from '@/components/ActionButton';
 import { updateTeacher, setTeacherAssignments, resetTeacherPassword, deleteTeacher } from '@/lib/actions/admin-people';
 import { fmtDateTime } from '@/lib/utils';
+import { SECONDARY_CLASS_WHERE, isSecondaryClass } from '@/lib/branch';
 
 export const metadata = { title: 'Teacher', robots: { index: false, follow: false } };
 
@@ -25,7 +26,7 @@ export default async function TeacherPage({ params, searchParams }) {
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       include: {
         classes: {
-          where: { active: true }, orderBy: { sortOrder: 'asc' },
+          where: { active: true, NOT: SECONDARY_CLASS_WHERE }, orderBy: { sortOrder: 'asc' },
           include: { classSubjects: { include: { subject: true }, orderBy: { subject: { name: 'asc' } } } },
         },
       },
@@ -43,6 +44,7 @@ export default async function TeacherPage({ params, searchParams }) {
           <dl className="dl" style={{ margin: 0 }}>
             <div><dt>Login name</dt><dd>{t.user.username}</dd></div>
             <div><dt>Status</dt><dd>{t.user.active ? <span className="pill green">Active</span> : <span className="pill grey">Deactivated</span>}</dd></div>
+            <div><dt>Section</dt><dd>{t.section === 'SECONDARY' ? 'Secondary (JSS 1 to SS 3)' : 'Primary'}</dd></div>
             <div><dt>Branches</dt><dd>{t.branches.map((b) => b.branch.name).join(', ') || 'None'}</dd></div>
             <div><dt>Last login</dt><dd>{t.user.lastLoginAt ? fmtDateTime(t.user.lastLoginAt) : 'Never'}</dd></div>
           </dl>
@@ -51,13 +53,19 @@ export default async function TeacherPage({ params, searchParams }) {
 
       <div className="panel">
         <h2>Classes and subjects taught</h2>
-        <p className="muted small">The teacher can only take attendance, upload materials and enter results for what is ticked here. A subject appears only after it has been assigned to the class.</p>
-        <TeacherAssignments
-          action={setTeacherAssignments.bind(null, t.id)}
-          branches={myBranches}
-          classIds={t.assignments.map((a) => a.classId)}
-          pairs={t.subjects.map((s) => `${s.classId}:${s.subjectId}`)}
-        />
+        {t.section === 'SECONDARY' ? (
+          <p className="muted">This is a <strong>Secondary</strong> teacher. They can already take attendance, upload materials, enter results and set CBT exams in <strong>every Secondary class (JSS 1 to SS 3)</strong> of {t.branches.map((b) => b.branch.name).join(' and ') || 'their branches'}, with every subject of those classes. No class assignment is needed. To assign classes one by one, change the section to Primary in the form below.</p>
+        ) : (
+          <>
+            <p className="muted small">The teacher can only take attendance, upload materials and enter results for what is ticked here. A subject appears only after it has been assigned to the class. Secondary classes (JSS 1 to SS 3) are not listed: they belong to Secondary teachers.</p>
+            <TeacherAssignments
+              action={setTeacherAssignments.bind(null, t.id)}
+              branches={myBranches}
+              classIds={t.assignments.map((a) => a.classId)}
+              pairs={t.subjects.map((s) => `${s.classId}:${s.subjectId}`)}
+            />
+          </>
+        )}
       </div>
 
       <div className="panel"><h2>Edit teacher</h2><TeacherForm action={updateTeacher.bind(null, t.id)} teacher={t} branches={allBranches} /></div>
