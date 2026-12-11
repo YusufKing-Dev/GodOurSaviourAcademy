@@ -17,6 +17,7 @@ enum Role {
 enum TeacherSection {
   PRIMARY
   SECONDARY
+  ALL
 }
 
 enum TraitKind {
