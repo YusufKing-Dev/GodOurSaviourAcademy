@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
-import { adminScope, isSecondaryClass } from '@/lib/branch';
+import { adminScope } from '@/lib/branch';
 
 export const metadata = { title: 'Teachers', robots: { index: false, follow: false } };
 
@@ -37,7 +37,7 @@ export default async function Teachers({ searchParams }) {
                 <td data-label="Name"><strong>{t.displayName}</strong> <span className={`pill ${t.section === 'SECONDARY' ? 'green' : 'grey'}`}>{t.section === 'SECONDARY' ? 'Secondary' : 'Primary'}</span></td>
                 <td data-label="Login name">{t.user.username}</td>
                 <td data-label="Branches">{t.branches.map((b) => b.branch.name).join(', ') || '-'}</td>
-                <td data-label="Classes">{t.section === 'SECONDARY' ? 'All Secondary classes' : (() => { const n = t.assignments.filter((a) => !isSecondaryClass(a.class)).length; return n ? `${n} class${n === 1 ? '' : 'es'}` : <span className="muted">None</span>; })()}</td>
+                <td data-label="Classes">{t.section === 'SECONDARY' ? 'All Secondary classes' : (() => { const n = t.assignments.length; return n ? `${n} class${n === 1 ? '' : 'es'}` : <span className="muted">None</span>; })()}</td>
                 <td data-label="Status">{t.user.active ? <span className="pill green">Active</span> : <span className="pill grey">Deactivated</span>}</td>
                 <td><Link className="btn btn-small btn-outline" href={`/admin/teachers/${t.id}`}>Open</Link></td>
               </tr>
