@@ -303,6 +303,8 @@ model Term {
   sessionId   String
   number      Int
   isCurrent   Boolean            @default(false)
+  daysOpen       Int?            // days the school is open this term (shown on report cards)
+  nextTermBegins String?         // resumption date for the NEXT term, YYYY-MM-DD (shown on report cards)
   session     AcademicSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   submissions ResultSubmission[]
   remarks     ReportRemark[]
