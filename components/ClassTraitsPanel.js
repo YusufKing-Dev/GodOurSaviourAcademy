@@ -25,6 +25,7 @@ export default async function ClassTraitsPanel({ scope, cls }) {
   ]);
   const rated = new Map(ratings.map((r) => [r.studentId + ':' + r.traitId, r.rating]));
   const remarkOf = Object.fromEntries(remarks.map((r) => [r.studentId, r.classTeacherRemark || '']));
+  const daysOf = Object.fromEntries(remarks.map((r) => [r.studentId, r.daysPresent]));
   const doneCount = (sid) => ratings.filter((r) => r.studentId === sid).length;
   const totalTraits = traits.affective.length + traits.psychomotor.length;
 
@@ -50,7 +51,7 @@ export default async function ClassTraitsPanel({ scope, cls }) {
       <div className="card" style={{ marginBottom: 16 }}>
         <strong>Rating scale</strong>
         <ul className="scale-legend">{scale.map((r) => (<li key={r.value}><b>{r.value}</b> {r.text}</li>))}</ul>
-        <p className="muted small" style={{ margin: 0 }}>For {session.name}, {termName}. These ratings and the remark appear on each pupil’s result sheet.</p>
+        <p className="muted small" style={{ margin: 0 }}>For {session.name}, {termName}. These ratings, the days present and the remark appear on each pupil’s result sheet.</p>
       </div>
       <ActionForm action={saveClassTraits.bind(null, scope, cls.id)} submit="Save ratings and remarks" className="stack">
         {students.map((s, i) => (
@@ -62,6 +63,9 @@ export default async function ClassTraitsPanel({ scope, cls }) {
             <div className="stack" style={{ marginTop: 12 }}>
               {group('Affective traits', traits.affective, s.id)}
               {group('Psychomotor traits', traits.psychomotor, s.id)}
+              <label className="field"><span className="lbl">Days present{term.daysOpen != null ? ` (school open ${term.daysOpen} days)` : ''}</span>
+                <input name={'dp_' + s.id} inputMode="numeric" defaultValue={daysOf[s.id] ?? ''} maxLength={3} placeholder="e.g. 110" style={{ maxWidth: 160 }} />
+              </label>
               <label className="field"><span className="lbl">Class teacher’s remark</span>
                 <input name={'rem_' + s.id} defaultValue={remarkOf[s.id] || ''} maxLength={300} placeholder="Optional remark" />
               </label>
