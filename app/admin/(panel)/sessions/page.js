@@ -3,7 +3,7 @@ import { requireUser } from '@/lib/auth';
 import { getCurrent } from '@/lib/academic';
 import ActionForm from '@/components/ActionForm';
 import ActionButton from '@/components/ActionButton';
-import { createAcademicSession, renameAcademicSession, setCurrentPeriod, deleteAcademicSession } from '@/lib/actions/admin-academic';
+import { createAcademicSession, renameAcademicSession, setCurrentPeriod, deleteAcademicSession, saveTermDetails } from '@/lib/actions/admin-academic';
 import { TERM_NAMES } from '@/lib/utils';
 
 export const metadata = { title: 'Session and Term', robots: { index: false, follow: false } };
@@ -33,6 +33,28 @@ export default async function Sessions() {
           <label className="field"><span className="lbl">Session name</span><input name="name" required placeholder="2026/2027" maxLength={9} /></label>
         </ActionForm>
         <p className="muted small">1st, 2nd and 3rd Term are created automatically.</p>
+      </div>
+
+      <div className="panel">
+        <h2>Report card details</h2>
+        <p className="muted small">These two details print on every report card of that term. <strong>Next term begins</strong> is the date the school resumes for the following term (set it on the term the report belongs to, for example on 1st Term for the 2nd Term resumption date).</p>
+        {sessions.length === 0 ? <div className="empty"><strong>No sessions yet</strong></div> : (
+          <div className="table-wrap"><table className="rtable">
+            <thead><tr><th>Session</th><th>Term</th><th>Days school open, and next term begins</th></tr></thead>
+            <tbody>{sessions.flatMap((s) => s.terms.map((t) => (
+              <tr key={t.id}>
+                <td data-label="Session"><strong>{s.name}</strong></td>
+                <td data-label="Term">{TERM_NAMES[t.number]}{t.isCurrent ? ' (current)' : ''}</td>
+                <td data-label="Details" className="wide">
+                  <ActionForm action={saveTermDetails.bind(null, t.id)} submit="Save" submitClass="btn btn-small btn-primary" className="row">
+                    <label className="field"><span className="lbl">Days school open</span><input name="daysOpen" inputMode="numeric" defaultValue={t.daysOpen ?? ''} placeholder="e.g. 122" maxLength={3} style={{ width: 110 }} /></label>
+                    <label className="field"><span className="lbl">Next term begins</span><input name="nextTermBegins" type="date" defaultValue={t.nextTermBegins ?? ''} style={{ width: 170 }} /></label>
+                  </ActionForm>
+                </td>
+              </tr>
+            )))}</tbody>
+          </table></div>
+        )}
       </div>
 
       <div className="panel">
