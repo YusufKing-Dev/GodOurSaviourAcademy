@@ -169,6 +169,7 @@ async function buildPdf(d) {
   {
     const info = [];
     if (d.daysOpen != null) info.push({ l: 'Days school open', v: String(d.daysOpen) });
+    if (d.daysPresent != null) info.push({ l: 'Days present', v: String(d.daysPresent) });
     if (d.nextTermBegins) info.push({ l: 'Next term begins', v: d.nextTermBegins });
     if (d.nextTermFee) info.push({ l: `School fees (${d.nextTermFee.label})`, v: 'NGN ' + Number(d.nextTermFee.amount).toLocaleString('en-NG') });
     if (info.length) {
@@ -324,4 +325,4 @@ export default function ReportPdfButton({ data, label = 'Download PDF', classNam
       {error ? <span className="no-print" role="alert" style={{ marginLeft: 10, color: '#b42318' }}>{error}</span> : null}
     </>
   );
-          }
+    }
