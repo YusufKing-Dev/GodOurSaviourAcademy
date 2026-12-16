@@ -165,6 +165,29 @@ async function buildPdf(d) {
   });
   y += 46 + 16;
 
+  // ------------------------------------- days open, next term begins, school fees
+  {
+    const info = [];
+    if (d.daysOpen != null) info.push({ l: 'Days school open', v: String(d.daysOpen) });
+    if (d.nextTermBegins) info.push({ l: 'Next term begins', v: d.nextTermBegins });
+    if (d.nextTermFee) info.push({ l: `School fees (${d.nextTermFee.label})`, v: 'NGN ' + Number(d.nextTermFee.amount).toLocaleString('en-NG') });
+    if (info.length) {
+      ensure(46);
+      const g2 = 8, iw = (W - 2 * M - (info.length - 1) * g2) / info.length;
+      info.forEach((b, i) => {
+        const bx = M + i * (iw + g2);
+        doc.setFillColor(...TINT); doc.setDrawColor(...LINE); doc.setLineWidth(0.8);
+        doc.roundedRect(bx, y, iw, 38, 5, 5, 'FD');
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+        doc.text(b.l.toUpperCase(), bx + iw / 2, y + 13, { align: 'center' });
+        doc.setTextColor(...NAVY);
+        fit(b.v, 12, iw - 12);
+        doc.text(b.v, bx + iw / 2, y + 29, { align: 'center' });
+      });
+      y += 38 + 16;
+    }
+  }
+
   // ------------------------------------------------------------ grading key
   if (d.bands && d.bands.length) {
     ensure(66);
@@ -301,4 +324,4 @@ export default function ReportPdfButton({ data, label = 'Download PDF', classNam
       {error ? <span className="no-print" role="alert" style={{ marginLeft: 10, color: '#b42318' }}>{error}</span> : null}
     </>
   );
-}
+          }
