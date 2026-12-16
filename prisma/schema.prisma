@@ -386,6 +386,7 @@ model ReportRemark {
   termId             String
   classTeacherRemark String?
   principalRemark    String?
+  daysPresent        Int?    // days this pupil was present in the term (entered by the class teacher)
   student            Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   term               Term    @relation(fields: [termId], references: [id], onDelete: Cascade)
 
